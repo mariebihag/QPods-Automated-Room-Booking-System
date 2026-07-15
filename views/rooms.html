@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Rooms | QuietPods</title>
+  <link rel="icon" href="/images/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+
+  <!-- Integrated Custom Styles for Premium Office Pods UI -->
+  <style>
+    :root {
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      --card-border: 1px solid #eaeaea;
+      --radius-lg: 16px;
+      --accent-color: #ff5722; /* Matches your brand orange-red button */
+      --accent-hover: #e04a1b;
+      --text-dark: #1e1e24;
+      --text-muted-dark: #64748b;
+      --bg-light: #f8fafc;
+    }
+
+    /* Section & Tag Layout */
+    .section-tag {
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--accent-color);
+      margin-bottom: 8px;
+    }
+
+    /* Clean Light-Themed Category Filter Controls */
+    .filter-container {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .filter-btn {
+      background: #ffffff;
+      border: var(--card-border);
+      color: var(--text-muted-dark);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent-color);
+      color: #ffffff;
+      border-color: var(--accent-color);
+    }
+
+    /* Flex-Column Split Cards Container */
+    .rooms-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 35px;
+      margin-top: 20px;
+    }
+
+    /* Light-Themed Workspace Split-Card Design */
+    .workspace-card {
+      background: #ffffff;
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      box-shadow: var(--card-shadow);
+      border: var(--card-border);
+      transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
+      min-height: 400px;
+    }
+
+    .workspace-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Card Left Side: Visual Carousel Container */
+    .card-visual {
+      flex: 1.2;
+      position: relative;
+      overflow: hidden;
+      background: #f1f5f9;
+    }
+
+    .slideshow-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.6s ease-in-out;
+      z-index: 1;
+    }
+
+    .slide.active {
+      opacity: 1;
+      z-index: 2;
+    }
+
+    /* Slideshow Navigation Buttons */
+    .carousel-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: background 0.2s ease, transform 0.2s ease;
+      font-weight: bold;
+      color: var(--text-dark);
+    }
+
+    .carousel-nav-btn:hover {
+      background: #ffffff;
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .carousel-prev {
+      left: 15px;
+    }
+
+    .carousel-next {
+      right: 15px;
+    }
+
+    /* Slideshow Dots Indicator Overlay */
+    .slideshow-controls-overlay {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      z-index: 10;
+    }
+
+    .slideshow-indicators {
+      display: flex;
+      gap: 8px;
+    }
+
+    .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid #ffffff;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .indicator.active {
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      transform: scale(1.2);
+    }
+
+    /* Card Right Side: Workspace Details */
+    .card-details {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 15px;
+    }
+
+    .category-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-color);
+    }
+
+    .card-details h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .description {
+      color: var(--text-muted-dark);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* Office Amenities Grid */
+    .features-section h4 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted-dark);
+      margin-bottom: 12px;
+    }
+
+    .professional-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 24px;
+    }
+
+    .professional-list li {
+      font-size: 0.85rem;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Neutral, clean dot replacing emojis */
+    .professional-list li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      background-color: var(--accent-color);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Booking Action & Pricing Bar */
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 25px;
+      border-top: 1px solid #f1f5f9;
+      margin-top: auto;
+    }
+
+    .btn-professional {
+      background: var(--accent-color);
+      border: 1px solid var(--accent-color);
+      color: #ffffff;
+      padding: 12px 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease;
+      border-radius: 50px; /* Styled like "Book Now" in your header */
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(255, 87, 34, 0.25);
+    }
+
+    .btn-professional:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 6px 15px rgba(255, 87, 34, 0.35);
+    }
+
+    .rate-info {
+      text-align: right;
+    }
+
+    .rate-info .label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted-dark);
+      margin-bottom: 2px;
+    }
+
+    .rate-info .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .rate-info .unit {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted-dark);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .workspace-card {
+        flex-direction: column;
+      }
+      .card-visual {
+        min-height: 280px;
+      }
+      .professional-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation bar -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="brand">
+        <img src="/images/logo.png" alt="QuietPods logo" />
+        QuietPods
+      </a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/rooms" class="active">View Pods</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <span id="user-display" style="font-weight: 600; font-size: 0.9rem; display: none;"></span>
+        <button id="auth-nav-btn" class="btn" style="background: var(--border); color: var(--text); padding: 8px 16px;">Log In</button>
+        <a href="/booking" class="btn btn-primary">Book Now</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Filter & Explore Rooms Section -->
+  <section class="section" style="padding-top:50px;">
+    <div class="container">
+      <div class="section-tag reveal">Workspace Catalog</div>
+      <h2 class="reveal delay-1" style="margin-bottom:10px;">Explore Our Quiet Pods</h2>
+      <p class="reveal delay-2" style="color:var(--text-muted); max-width:600px; margin-bottom:34px;">
+        Filter through our workspace options optimized for quiet focus, professional audio recording, or collaborative dynamic group syncs.
+      </p>
+
+      <!-- Category Filter Controls -->
+      <div class="filter-container reveal delay-3">
+        <button class="filter-btn active" data-category="all">All Workspaces</button>
+        <button class="filter-btn" data-category="Solo">Solo Pods</button>
+        <button class="filter-btn" data-category="Duo">Duo Pods</button>
+        <button class="filter-btn" data-category="Group">Group Pods</button>
+        <button class="filter-btn" data-category="Executive">Executive</button>
+        <button class="filter-btn" data-category="Recording">Recording</button>
+      </div>
+
+      <!-- Rooms Grid Container (Structured with Office/Workspace details and carousels) -->
+      <div class="rooms-grid reveal delay-4" id="rooms-container">
+        
+        <!-- Pod Card 1: Solo Pod -->
+        <div class="workspace-card" data-category="Solo">
+          <div class="card-visual">
+            <button class="carousel-nav-btn carousel-prev" onclick="moveSlide(this, -1)">&lsaquo;</button>
+            <div class="slideshow-container">
+              <img src="https://i.pinimg.com/736x/a8/ee/b9/a8eeb951fc6a7a48c14359690911318c.jpg" alt="Solo Focus Pod Interior" class="slide active" />
+              <img src="https://i.pinimg.com/736x/30/d1/5a/30d15a23b31e642d9b7de1f541e2f9ed.jpg" alt="Solo Focus Pod Setup" class="slide" />
+              <img src="https://i.pinimg.com/736x/7a/e3/75/7ae37565812c132198ab62e98b7a267b.jpg" alt="Solo Study Space" class="slide" />
+            </div>
+            <button class="carousel-nav-btn carousel-next" onclick="moveSlide(this, 1)">&rsaquo;</button>
+            <div class="slideshow-controls-overlay">
+              <div class="slideshow-indicators">
+                <div class="indicator active" onclick="setSlide(this, 0)"></div>
+                <div class="indicator" onclick="setSlide(this, 1)"></div>
+                <div class="indicator" onclick="setSlide(this, 2)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="card-header-top">
+              <span class="category-tag">Solo</span>
+              <h3>Solo Focus Pod</h3>
+            </div>
+            <p class="description">A soundproof, single-occupancy workspace designed to eliminate outside noise and visual distractions for deep study, reading, or programming.</p>
+            <div class="features-section">
+              <h4>Key Amenities:</h4>
+              <ul class="professional-list">
+                <li>High-Speed LAN/Wifi Connection</li>
+                <li>Ergonomic Desk & Chair</li>
+                <li>Adjustable Task Lighting</li>
+                <li>Power & USB Outlets</li>
+                <li>Power & USB Outlets</li>
+              </ul>
+            </div>
+            <div class="card-footer">
+              <a href="/booking?podId=solo-focus" class="btn-professional">Book Now</a>
+              <div class="rate-info">
+                <span class="label">Starting at</span>
+                <span class="value">₱150<span class="unit">/hr</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pod Card 2: Duo Pod -->
+        <div class="workspace-card" data-category="Duo">
+          <div class="card-visual">
+            <button class="carousel-nav-btn carousel-prev" onclick="moveSlide(this, -1)">&lsaquo;</button>
+            <div class="slideshow-container">
+              <img src="https://i.pinimg.com/736x/c1/1d/ea/c11dea38f6bef78245bc0a76e65cf980.jpg" alt="Duo Workspace" class="slide active" />
+              <img src="https://i.pinimg.com/736x/d3/3e/06/d33e066ab7cce823a507ac31454e7f7d.jpg" alt="Duo Collaboration" class="slide" />
+            </div>
+            <button class="carousel-nav-btn carousel-next" onclick="moveSlide(this, 1)">&rsaquo;</button>
+            <div class="slideshow-controls-overlay">
+              <div class="slideshow-indicators">
+                <div class="indicator active" onclick="setSlide(this, 0)"></div>
+                <div class="indicator" onclick="setSlide(this, 1)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="card-header-top">
+              <span class="category-tag">Duo</span>
+              <h3>Collaborative Duo Pod</h3>
+            </div>
+            <p class="description">An intimate, soundproof space optimized for pair programming, thesis consultation, interview prep, or direct brainstorming sessions.</p>
+            <div class="features-section">
+              <h4>Key Amenities:</h4>
+              <ul class="professional-list">
+                <li>27-inch Co-Working Monitor</li>
+                <li>Dual Charging Stations</li>
+                <li>High-Speed LAN/Wifi Connection</li>
+                <li>Dimmable Warm Lighting</li>
+                <li>Magnetic Whiteboard</li>
+              </ul>
+            </div>
+            <div class="card-footer">
+              <a href="/booking?podId=duo-collab" class="btn-professional">Book Now</a>
+              <div class="rate-info">
+                <span class="label">Starting at</span>
+                <span class="value">₱220<span class="unit">/hr</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pod Card 3: Group Pod -->
+        <div class="workspace-card" data-category="Group">
+          <div class="card-visual">
+            <button class="carousel-nav-btn carousel-prev" onclick="moveSlide(this, -1)">&lsaquo;</button>
+            <div class="slideshow-container">
+              <img src="https://i.pinimg.com/736x/65/30/78/6530782ddb71ad7f35411426da2829c2.jpg" alt="Group Pod Meeting Space" class="slide active" />
+              <img src="https://i.pinimg.com/1200x/65/04/e6/6504e60eae32a468a4df214bf1d568fd.jpg" alt="Group Pod Team Table" class="slide" />
+              <img src="https://i.pinimg.com/736x/6b/0f/ce/6b0fceb47ae48953d0fe60ca03483066.jpg" alt="Group Pod Collaboration Wall" class="slide" />
+            </div>
+            <button class="carousel-nav-btn carousel-next" onclick="moveSlide(this, 1)">&rsaquo;</button>
+            <div class="slideshow-controls-overlay">
+              <div class="slideshow-indicators">
+                <div class="indicator active" onclick="setSlide(this, 0)"></div>
+                <div class="indicator" onclick="setSlide(this, 1)"></div>
+                <div class="indicator" onclick="setSlide(this, 2)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="card-header-top">
+              <span class="category-tag">Group</span>
+              <h3>Team Group Pod</h3>
+            </div>
+            <p class="description">A spacious, soundproof room built for small teams. Ideal for group projects, thesis panel rehearsals, study groups, or client team meetings that need room to spread out.</p>
+            <div class="features-section">
+              <h4>Key Amenities:</h4>
+              <ul class="professional-list">
+                <li>Seats up to 6 People</li>
+                <li>Large Shared Display Screen</li>
+                <li>High-Speed LAN/Wifi Connection</li>
+                <li>Writable Glass Wall</li>
+                <li>Multiple Charging Points</li>
+              </ul>
+            </div>
+            <div class="card-footer">
+              <a href="/booking?podId=group-sync" class="btn-professional">Book Now</a>
+              <div class="rate-info">
+                <span class="label">Starting at</span>
+                <span class="value">₱280<span class="unit">/hr</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pod Card 4: Executive Pod -->
+        <div class="workspace-card" data-category="Executive">
+          <div class="card-visual">
+            <button class="carousel-nav-btn carousel-prev" onclick="moveSlide(this, -1)">&lsaquo;</button>
+            <div class="slideshow-container">
+              <img src="https://i.pinimg.com/736x/a6/2e/36/a62e36f2a5c499acef130d6db5b1ab5e.jpg" alt="Executive Pod Room" class="slide active" />
+              <img src="https://i.pinimg.com/1200x/b0/11/01/b01101d94ae28080b7c014db0280138c.jpg" alt="Executive Setup Zoom" class="slide" />
+            </div>
+            <button class="carousel-nav-btn carousel-next" onclick="moveSlide(this, 1)">&rsaquo;</button>
+            <div class="slideshow-controls-overlay">
+              <div class="slideshow-indicators">
+                <div class="indicator active" onclick="setSlide(this, 0)"></div>
+                <div class="indicator" onclick="setSlide(this, 1)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="card-header-top">
+              <span class="category-tag">Executive</span>
+              <h3>Executive Suite Pod</h3>
+            </div>
+            <p class="description">A high-end, spacious suite overlooking the skyline. Designed for thesis defense panels, stakeholder presentations, or sensitive client-facing consultations.</p>
+            <div class="features-section">
+              <h4>Key Amenities:</h4>
+              <ul class="professional-list">
+                <li>City Skyline View</li>
+                <li>Premium Leather Seating</li>
+                <li>Dedicated Climate Control</li>
+                <li>Private Entrance Key</li>
+                <li>High-Speed LAN/Wifi Connection</li>
+              </ul>
+            </div>
+            <div class="card-footer">
+              <a href="/booking?podId=executive-suite" class="btn-professional">Book Now</a>
+              <div class="rate-info">
+                <span class="label">Starting at</span>
+                <span class="value">₱300<span class="unit">/hr</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pod Card 4: Recording/Acoustic Pod -->
+        <div class="workspace-card" data-category="Recording">
+          <div class="card-visual">
+            <button class="carousel-nav-btn carousel-prev" onclick="moveSlide(this, -1)">&lsaquo;</button>
+            <div class="slideshow-container">
+              <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80" alt="Recording Studio Pod" class="slide active" />
+              <img src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=800&q=80" alt="Microphone Setup" class="slide" />
+            </div>
+            <button class="carousel-nav-btn carousel-next" onclick="moveSlide(this, 1)">&rsaquo;</button>
+            <div class="slideshow-controls-overlay">
+              <div class="slideshow-indicators">
+                <div class="indicator active" onclick="setSlide(this, 0)"></div>
+                <div class="indicator" onclick="setSlide(this, 1)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card-details">
+            <div class="card-header-top">
+              <span class="category-tag">Recording</span>
+              <h3>Studio Recording Pod</h3>
+            </div>
+            <p class="description">Equipped with state-of-the-art studio dampening foam and audio isolation mounts. Perfect for podcast recording, voice-overs, and clear virtual video sessions.</p>
+            <div class="features-section">
+              <h4>Key Amenities:</h4>
+              <ul class="professional-list">
+                <li>Professional Studio Mic</li>
+                <li>High-Speed LAN/Wifi Connection</li>
+                <li>Double Wall Acoustic Panels</li>
+                <li>Studio Headphones Included</li>
+                <li>Zero-Latency USB Interface</li>
+              </ul>
+            </div>
+            <div class="card-footer">
+              <a href="/booking?podId=studio-recording" class="btn-professional">Book Now</a>
+              <div class="rate-info">
+                <span class="label">Starting at</span>
+                <span class="value">₱250<span class="unit">/hr</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Account Auth Overlay -->
+  <div class="auth-overlay" id="auth-modal-overlay">
+    <div class="auth-modal">
+      <button class="close-btn" id="auth-modal-close" style="top:15px; right:15px; border:none; background:none; font-size:1.5rem; cursor:pointer;">&times;</button>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tab-login">Log In</button>
+        <button class="auth-tab-btn" id="tab-signup">Sign Up</button>
+      </div>
+
+      <!-- Log In Panel -->
+      <div class="auth-form-panel active" id="panel-login">
+        <form id="form-login">
+          <div class="form-group" style="text-align:left;">
+            <label>Email Address</label>
+            <input type="email" id="login-email" required placeholder="your.email@gmail.com" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm);" />
+          </div>
+          <div class="form-group" style="text-align:left; margin-top:15px;">
+            <label>Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm);" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">Log In</button>
+          <p style="margin-top:12px; text-align:center;"><a href="/admin" style="color:var(--accent-color); text-decoration:none;">Login as admin</a></p>
+        </form>
+      </div>
+
+      <!-- Sign Up Panel -->
+      <div class="auth-form-panel" id="panel-signup">
+        <form id="form-signup">
+          <div class="form-group" style="text-align:left;">
+            <label>Full Name</label>
+            <input type="text" id="signup-name" required placeholder="Juan Dela Cruz" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm);" />
+          </div>
+          <div class="form-group" style="text-align:left; margin-top:15px;">
+            <label>Email Address</label>
+            <input type="email" id="signup-email" required placeholder="your.email@gmail.com" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm);" />
+          </div>
+          <div class="form-group" style="text-align:left; margin-top:15px;">
+            <label>Password</label>
+            <input type="password" id="signup-password" required placeholder="Minimum 6 characters" style="width:100%; padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm);" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">Create Account</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <a href="/" class="brand"><img src="/images/logo.png" alt="logo" /></a>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/rooms" class="active">View Pods</a>
+        <a href="/booking">Reserve</a>
+      </div>
+      <span class="footer-note">&copy; 2026 QuietPods. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <!-- Light client carousel functionality -->
+  <script>
+    function moveSlide(button, direction) {
+      const visualContainer = button.closest('.card-visual');
+      const slides = visualContainer.querySelectorAll('.slide');
+      const indicators = visualContainer.querySelectorAll('.indicator');
+      let currentActiveIndex = Array.from(slides).findIndex(slide => slide.classList.contains('active'));
+      
+      // Remove active states
+      slides[currentActiveIndex].classList.remove('active');
+      indicators[currentActiveIndex].classList.remove('active');
+
+      // Calculate target slide index
+      let newIndex = currentActiveIndex + direction;
+      if (newIndex >= slides.length) {
+        newIndex = 0;
+      } else if (newIndex < 0) {
+        newIndex = slides.length - 1;
+      }
+
+      // Re-apply active states
+      slides[newIndex].classList.add('active');
+      indicators[newIndex].classList.add('active');
+    }
+
+    function setSlide(indicator, targetIndex) {
+      const visualContainer = indicator.closest('.card-visual');
+      const slides = visualContainer.querySelectorAll('.slide');
+      const indicators = visualContainer.querySelectorAll('.indicator');
+
+      // Remove active state from everywhere in this specific card visual
+      slides.forEach(slide => slide.classList.remove('active'));
+      indicators.forEach(ind => ind.classList.remove('active'));
+
+      // Set target to active
+      slides[targetIndex].classList.add('active');
+      indicator.classList.add('active');
+    }
+
+    // Connect to your dynamic client routing filters
+    document.addEventListener('DOMContentLoaded', () => {
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.workspace-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const category = btn.getAttribute('data-category');
+          cards.forEach(card => {
+            if (category === 'all' || card.getAttribute('data-category') === category) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>
